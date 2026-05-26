@@ -1,0 +1,25 @@
+# Python bytecode
+__pycache__/
+*.pyc
+*.pyo
+
+# Test cache
+.pytest_cache/
+
+# Database files (contain runtime data, not code)
+*.db
+*.db-shm
+*.db-wal
+
+# Data directories (registry blobs, logs)
+/data/
+forge-data/
+
+# Environment files (may contain secrets)
+.env
+*.env
+
+# Editor files
+.vscode/
+.idea/
+*.swp
