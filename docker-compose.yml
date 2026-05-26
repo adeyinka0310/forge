@@ -1,0 +1,52 @@
+version: "3.9"
+
+services:
+  forge-api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: forge-api:latest
+    container_name: forge-api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - forge-data:/data
+      - /var/run/docker.sock:/var/run/docker.sock:rw
+    environment:
+      DATABASE_URL: sqlite+aiosqlite:////data/forge.db
+      REGISTRY_STORAGE_PATH: /data/registry
+      FORGE_INTERNAL_URL: http://forge-api:8000
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "100m"
+        max-file: "5"
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: forge-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+    depends_on:
+      forge-api:
+        condition: service_healthy
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "3"
+
+volumes:
+  forge-data:
+    driver: local
